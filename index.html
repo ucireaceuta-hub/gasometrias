@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso: Equilibrio Ácido-Base y Gasometría</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+--primary: #1e3a5f;
+--primary-light: #2563eb;
+--primary-lighter: #dbeafe;
+--primary-bg: #eff6ff;
+--accent: #0ea5e9;
+--accent-green: #10b981;
+--accent-red: #ef4444;
+--accent-orange: #f59e0b;
+--accent-purple: #8b5cf6;
+--text: #1e293b;
+--text-light: #64748b;
+--bg: #f8fafc;
+--bg-white: #ffffff;
+--border: #e2e8f0;
+--sidebar-width: 300px;
+--sidebar-collapsed: 0px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: 'Inter', sans-serif;
+background: var(--bg);
+color: var(--text);
+line-height: 1.7;
+overflow-x: hidden;
+}
+
+/* Progress Bar */
+.progress-container {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: var(--border);
+z-index: 10000;
+}
+.progress-bar {
+height: 100%;
+background: linear-gradient(90deg, var(--primary-light), var(--accent));
+width: 0%;
+transition: width 0.3s ease;
+border-radius: 0 2px 2px 0;
+}
+
+/* Sidebar */
+.sidebar {
+position: fixed;
+left: 0;
+top: 0;
+bottom: 0;
+width: var(--sidebar-width);
+background: linear-gradient(180deg, var(--primary) 0%, #1e40af 100%);
+z-index: 9000;
+transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+overflow-y: auto;
+overflow-x: hidden;
+padding: 0;
+}
+.sidebar.collapsed {
+transform: translateX(calc(-1 * var(--sidebar-width)));
+}
+.sidebar-header {
+padding: 20px;
+background: rgba(0,0,0,0.2);
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.sidebar-header h2 {
+color: white;
+font-size: 16px;
+font-weight: 700;
+}
+.sidebar-header .logo {
+width: 36px;
+height: 36px;
+background: var(--accent);
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 20px;
+flex-shrink: 0;
+}
+.sidebar-close {
+position: absolute;
+top: 15px;
+right: 15px;
+background: none;
+border: none;
+color: white;
+font-size: 24px;
+cursor: pointer;
+display: none;
+}
+.sidebar-nav {
+padding: 10px 0;
+}
+.sidebar-nav .nav-item {
+display: flex;
+align-items: center;
+padding: 12px 20px;
+color: rgba(255,255,255,0.85);
+text-decoration: none;
+font-size: 14px;
+font-weight: 500;
+transition: all 0.2s;
+cursor: pointer;
+border: none;
+background: none;
+width: 100%;
+text-align: left;
+gap: 12px;
+}
+.sidebar-nav .nav-item:hover, .sidebar-nav .nav-item.active {
+background: rgba(255,255,255,0.15);
+color: white;
+}
+.sidebar-nav .nav-item .nav-num {
+background: rgba(255,255,255,0.2);
+width: 28px;
+height: 28px;
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+font-size: 13px;
+flex-shrink: 0;
+}
+.sidebar-nav .nav-item.active .nav-num {
+background: var(--accent);
+color: white;
+}
+.sidebar-nav .nav-divider {
+height: 1px;
+background: rgba(255,255,255,0.1);
+margin: 8px 20px;
+}
+
+/* Sidebar Toggle */
+.sidebar-toggle {
+position: fixed;
+left: 0;
+top: 20px;
+z-index: 9100;
+width: 40px;
+height: 40px;
+background: var(--primary);
+color: white;
+border: none;
+border-radius: 0 8px 8px 0;
+cursor: pointer;
+font-size: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+}
+.sidebar-toggle.shifted {
+left: var(--sidebar-width);
+}
+
+/* Main Content */
+.main-content {
+margin-left: var(--sidebar-width);
+transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+min-height: 100vh;
+padding: 0;
+}
+.main-content.expanded {
+margin-left: 0;
+}
+
+/* Module Sections */
+.module-section {
+display: none;
+padding: 30px 40px 60px;
+max-width: 960px;
+margin: 0 auto;
+}
+.module-section.active {
+display: block;
+animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(15px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* Module Header */
+.module-header {
+background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+color: white;
+padding: 35px 40px;
+border-radius: 16px;
+margin-bottom: 30px;
+position: relative;
+overflow: hidden;
+}
+.module-header::after {
+content: '';
+position: absolute;
+top: -50%;
+right: -20%;
+width: 300px;
+height: 300px;
+background: rgba(255,255,255,0.05);
+border-radius: 50%;
+}
+.module-header h1 {
+font-size: 28px;
+font-weight: 800;
+margin-bottom: 8px;
+position: relative;
+z-index: 1;
+}
+.module-header p {
+font-size: 15px;
+opacity: 0.9;
+position: relative;
+z-index: 1;
+}
+.module-header .module-num {
+font-size: 60px;
+font-weight: 900;
+opacity: 0.15;
+position: absolute;
+right: 30px;
+top: 10px;
+}
+
+/* Content Cards */
+.content-card {
+background: var(--bg-white);
+border-radius: 12px;
+padding: 28px 32px;
+margin-bottom: 24px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+border: 1px solid var(--border);
+}
+.content-card h2 {
+color: var(--primary);
+font-size: 20px;
+font-weight: 700;
+margin-bottom: 16px;
+padding-bottom: 10px;
+border-bottom: 2px solid var(--primary-lighter);
+}
+.content-card h3 {
+color: var(--primary);
+font-size: 17px;
+font-weight: 700;
+margin: 20px 0 10px;
+}
+.content-card p {
+margin-bottom: 12px;
+font-size: 15px;
+}
+.content-card strong {
+color: var(--primary);
+}
+
+/* Highlight boxes */
+.highlight-box {
+background: var(--primary-lighter);
+border-left: 4px solid var(--primary-light);
+padding: 16px 20px;
+border-radius: 0 8px 8px 0;
+margin: 16px 0;
+font-size: 14px;
+}
+.highlight-box.red {
+background: #fef2f2;
+border-left-color: var(--accent-red);
+}
+.highlight-box.green {
+background: #f0fdf4;
+border-left-color: var(--accent-green);
+}
+.highlight-box.orange {
+background: #fffbeb;
+border-left-color: var(--accent-orange);
+}
+
+/* Formula boxes */
+.formula-box {
+background: #fefce8;
+border: 2px solid #fbbf24;
+border-radius: 10px;
+padding: 20px 24px;
+margin: 16px 0;
+text-align: center;
+font-family: 'JetBrains Mono', monospace;
+font-size: 18px;
+font-weight: 600;
+color: var(--text);
+}
+.formula-box .formula-label {
+font-size: 12px;
+color: var(--text-light);
+font-family: 'Inter', sans-serif;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-bottom: 8px;
+}
+
+/* Tables */
+.data-table {
+width: 100%;
+border-collapse: collapse;
+margin: 16px 0;
+font-size: 14px;
+}
+.data-table th {
+background: var(--primary);
+color: white;
+padding: 12px 16px;
+text-align: left;
+font-weight: 600;
+}
+.data-table th:first-child { border-radius: 8px 0 0 0; }
+.data-table th:last-child { border-radius: 0 8px 0 0; }
+.data-table td {
+padding: 10px 16px;
+border-bottom: 1px solid var(--border);
+}
+.data-table tr:hover td {
+background: var(--primary-lighter);
+}
+.data-table .highlight-cell {
+background: var(--accent-orange);
+color: white;
+font-weight: 700;
+border-radius: 4px;
+padding: 2px 8px;
+}
+
+/* SVG Diagrams */
+.diagram-container {
+background: var(--bg-white);
+border-radius: 12px;
+padding: 20px;
+margin: 20px 0;
+border: 1px solid var(--border);
+text-align: center;
+}
+.diagram-container svg {
+max-width: 100%;
+height: auto;
+}
+
+/* Flowchart styles */
+.flowchart {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0;
+margin: 20px 0;
+}
+.flow-node {
+padding: 12px 24px;
+border-radius: 10px;
+font-weight: 700;
+font-size: 14px;
+text-align: center;
+min-width: 180px;
+}
+.flow-node.blue { background: #dbeafe; color: var(--primary); border: 2px solid var(--primary-light); }
+.flow-node.red { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
+.flow-node.green { background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
+.flow-node.yellow { background: #fef9c3; color: #854d0e; border: 2px solid #facc15; }
+.flow-node.purple { background: #f3e8ff; color: #6b21a8; border: 2px solid #a855f7; }
+.flow-arrow {
+font-size: 24px;
+color: var(--text-light);
+margin: 4px 0;
+}
+.flow-branch {
+display: flex;
+gap: 20px;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+/* Glossary */
+.glossary-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 12px;
+margin: 16px 0;
+}
+.glossary-item {
+background: var(--bg-white);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 14px 18px;
+}
+.glossary-item .term {
+font-weight: 700;
+color: var(--primary-light);
+font-size: 14px;
+margin-bottom: 4px;
+}
+.glossary-item .definition {
+font-size: 13px;
+color: var(--text-light);
+line-height: 1.5;
+}
+
+/* Quiz */
+.quiz-container {
+background: var(--bg-white);
+border-radius: 16px;
+padding: 30px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+border: 1px solid var(--border);
+}
+.quiz-header {
+text-align: center;
+margin-bottom: 24px;
+}
+.quiz-header h2 {
+color: var(--primary);
+font-size: 24px;
+font-weight: 800;
+}
+.quiz-progress {
+background: var(--border);
+height: 8px;
+border-radius: 4px;
+margin: 16px 0;
+overflow: hidden;
+}
+.quiz-progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(--accent-green), var(--accent));
+border-radius: 4px;
+transition: width 0.4s ease;
+}
+.quiz-question {
+margin-bottom: 24px;
+}
+.quiz-question .q-number {
+font-size: 13px;
+font-weight: 600;
+color: var(--text-light);
+margin-bottom: 8px;
+}
+.quiz-question .q-text {
+font-size: 16px;
+font-weight: 600;
+color: var(--text);
+margin-bottom: 16px;
+line-height: 1.6;
+}
+.quiz-options {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.quiz-option {
+padding: 14px 18px;
+border: 2px solid var(--border);
+border-radius: 10px;
+cursor: pointer;
+font-size: 14px;
+font-weight: 500;
+transition: all 0.2s;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.quiz-option:hover {
+border-color: var(--primary-light);
+background: var(--primary-lighter);
+}
+.quiz-option .opt-letter {
+width: 28px;
+height: 28px;
+border-radius: 50%;
+background: var(--border);
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+font-size: 13px;
+flex-shrink: 0;
+transition: all 0.2s;
+}
+.quiz-option.selected {
+border-color: var(--primary-light);
+background: var(--primary-lighter);
+}
+.quiz-option.selected .opt-letter {
+background: var(--primary-light);
+color: white;
+}
+.quiz-option.correct {
+border-color: var(--accent-green);
+background: #f0fdf4;
+}
+.quiz-option.correct .opt-letter {
+background: var(--accent-green);
+color: white;
+}
+.quiz-option.incorrect {
+border-color: var(--accent-red);
+background: #fef2f2;
+}
+.quiz-option.incorrect .opt-letter {
+background: var(--accent-red);
+color: white;
+}
+.quiz-option.disabled {
+pointer-events: none;
+}
+.quiz-btn {
+background: var(--primary-light);
+color: white;
+border: none;
+padding: 14px 32px;
+border-radius: 10px;
+font-size: 16px;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.2s;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+}
+.quiz-btn:hover {
+background: var(--primary);
+transform: translateY(-1px);
+}
+.quiz-btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+transform: none;
+}
+.quiz-result {
+text-align: center;
+padding: 30px;
+}
+.quiz-result .score {
+font-size: 60px;
+font-weight: 900;
+color: var(--primary-light);
+}
+.quiz-result .score-label {
+font-size: 18px;
+color: var(--text-light);
+margin-bottom: 20px;
+}
+.quiz-result .message {
+font-size: 16px;
+margin-bottom: 20px;
+padding: 16px;
+border-radius: 10px;
+}
+.quiz-result .message.good {
+background: #f0fdf4;
+color: #166534;
+border: 1px solid #bbf7d0;
+}
+.quiz-result .message.ok {
+background: #fefce8;
+color: #854d0e;
+border: 1px solid #fde68a;
+}
+.quiz-result .message.bad {
+background: #fef2f2;
+color: #991b1b;
+border: 1px solid #fecaca;
+}
+
+/* Lists */
+.styled-list {
+list-style: none;
+padding: 0;
+margin: 12px 0;
+}
+.styled-list li {
+padding: 8px 0 8px 24px;
+position: relative;
+font-size: 14px;
+}
+.styled-list li::before {
+content: '▸';
+position: absolute;
+left: 4px;
+color: var(--primary-light);
+font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+.sidebar {
+--sidebar-width: 280px;
+}
+.main-content {
+margin-left: 0 !important;
+}
+.module-section {
+padding: 20px 16px 40px;
+}
+.module-header {
+padding: 24px 20px;
+}
+.module-header h1 {
+font-size: 22px;
+}
+.content-card {
+padding: 20px;
+}
+}
+
+/* Animations */
+@keyframes pulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.5; }
+}
+@keyframes slideIn {
+from { transform: translateX(-20px); opacity: 0; }
+to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in {
+animation: slideIn 0.5s ease forwards;
+}
+
+/* Tooltip */
+.tooltip {
+position: relative;
+display: inline-block;
+border-bottom: 1px dashed var(--primary-light);
+cursor: help;
+}
+.tooltip .tooltip-text {
+visibility: hidden;
+background: var(--primary);
+color: white;
+text-align: center;
+border-radius: 8px;
+padding: 8px 12px;
+position: absolute;
+z-index: 100;
+bottom: 125%;
+left: 50%;
+transform: translateX(-50%);
+white-space: nowrap;
+font-size: 13px;
+font-weight: 500;
+opacity: 0;
+transition: opacity 0.2s;
+}
+.tooltip:hover .tooltip-text {
+visibility: visible;
+opacity: 1;
+}
+
+/* Step cards */
+.step-card {
+background: var(--bg-white);
+border-radius: 12px;
+padding: 24px;
+margin: 16px 0;
+border-left: 4px solid var(--primary-light);
+box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.step-card .step-num {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 32px;
+height: 32px;
+background: var(--primary-light);
+color: white;
+border-radius: 50%;
+font-weight: 800;
+font-size: 14px;
+margin-bottom: 10px;
+}
+.step-card h3 {
+margin-top: 0;
+}
+
+/* Welcome screen */
+.welcome-screen {
+text-align: center;
+padding: 60px 20px;
+}
+.welcome-screen h1 {
+font-size: 36px;
+font-weight: 900;
+color: var(--primary);
+margin-bottom: 12px;
+}
+.welcome-screen p {
+font-size: 18px;
+color: var(--text-light);
+max-width: 600px;
+margin: 0 auto 30px;
+}
+.welcome-features {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 16px;
+max-width: 700px;
+margin: 30px auto;
+}
+.welcome-feature {
+background: var(--bg-white);
+border-radius: 12px;
+padding: 20px;
+border: 1px solid var(--border);
+}
+.welcome-feature .icon {
+font-size: 32px;
+margin-bottom: 10px;
+}
+.welcome-feature h3 {
+font-size: 15px;
+color: var(--primary);
+margin-bottom: 6px;
+}
+.welcome-feature p {
+font-size: 13px;
+color: var(--text-light);
+}
+.start-btn {
+background: linear-gradient(135deg, var(--primary-light), var(--accent));
+color: white;
+border: none;
+padding: 16px 48px;
+border-radius: 12px;
+font-size: 18px;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.3s;
+margin-top: 20px;
+}
+.start-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+}
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-container">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<!-- Sidebar Toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<div class="logo">🫁</div>
+<div>
+<h2>Equilibrio Ácido-Base</h2>
+<small style="color:rgba(255,255,255,0.7);font-size:12px;">Curso interactivo</small>
+</div>
+</div>
+<nav class="sidebar-nav" id="sidebarNav">
+<button class="nav-item active" onclick="showModule('welcome')" data-module="welcome">
+<span class="nav-num">🏠</span>
+<span>Inicio del curso</span>
+</button>
+<div class="nav-divider"></div>
+<button class="nav-item" onclick="showModule('mod1')" data-module="mod1">
+<span class="nav-num">1</span>
+<span>Fundamentos del Equilibrio Ácido-Base</span>
+</button>
+<button class="nav-item" onclick="showModule('mod2')" data-module="mod2">
+<span class="nav-num">2</span>
+<span>Valores Normales de la Gasometría</span>
+</button>
+<button class="nav-item" onclick="showModule('mod3')" data-module="mod3">
+<span class="nav-num">3</span>
+<span>Interpretación en 4 Pasos</span>
+</button>
+<button class="nav-item" onclick="showModule('mod4')" data-module="mod4">
+<span class="nav-num">4</span>
+<span>Acidosis y Alcalosis Metabólicas</span>
+</button>
+<button class="nav-item" onclick="showModule('mod5')" data-module="mod5">
+<span class="nav-num">5</span>
+<span>Brecha Aniónica (Anion Gap)</span>
+</button>
+<button class="nav-item" onclick="showModule('mod6')" data-module="mod6">
+<span class="nav-num">6</span>
+<span>Trastornos Ácido-Base: Clasificación</span>
+</button>
+<button class="nav-item" onclick="showModule('mod7')" data-module="mod7">
+<span class="nav-num">7</span>
+<span>Reglas de Compensación</span>
+</button>
+<div class="nav-divider"></div>
+<button class="nav-item" onclick="showModule('quiz')" data-module="quiz">
+<span class="nav-num">📝</span>
+<span>Test de Autoevaluación</span>
+</button>
+</nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+
+<!-- WELCOME -->
+<div class="module-section active" id="mod-welcome">
+<div class="welcome-screen">
+<h1>🫁 Equilibrio Ácido-Base<br>y Gasometría Arterial</h1>
+<p>Curso completo para la interpretación sistemática de los trastornos ácido-base. Aprende a analizar gasometrías con un método paso a paso.</p>
+<div class="welcome-features">
+<div class="welcome-feature">
+<div class="icon">📚</div>
+<h3>7 Módulos</h3>
+<p>Contenido teórico completo con diagramas y esquemas</p>
+</div>
+<div class="welcome-feature">
+<div class="icon">🧪</div>
+<h3>Gasometría</h3>
+<p>Interpretación en 4 pasos sencillos</p>
+</div>
+<div class="welcome-feature">
+<div class="icon">📊</div>
+<h3>Brecha Aniónica</h3>
+<p>Cálculo y corrección del anion gap</p>
+</div>
+<div class="welcome-feature">
+<div class="icon">✅</div>
+<h3>Autoevaluación</h3>
+<p>Test de 10 preguntas con banco de 15</p>
+</div>
+</div>
+<button class="start-btn" onclick="showModule('mod1')">Comenzar el curso →</button>
+</div>
+</div>
+
+<!-- MODULE 1: Fundamentos -->
+<div class="module-section" id="mod-mod1">
+<div class="module-header">
+<span class="module-num">01</span>
+<h1>Fundamentos del Equilibrio Ácido-Base</h1>
+<p>Bases fisiológicas y conceptos clave para entender los trastornos del pH</p>
+</div>
+
+<div class="content-card">
+<h2>¿Qué es el equilibrio ácido-base?</h2>
+<p>El <strong>equilibrio ácido-base</strong> es el mantenimiento de la concentración de iones hidrógeno (H⁺) en los líquidos corporales dentro de un rango estrecho y vital. Este equilibrio es esencial porque la mayoría de las funciones celulares se desempeñan bajo concentraciones óptimas de H⁺.</p>
+
+<div class="highlight-box">
+<strong>🔑 Dato clave:</strong> La concentración aproximada de H⁺ en los fluidos extracelulares es de apenas <strong>40 nmol/L</strong>. Cualquier desviación significativa puede resultar en <strong>acidemia</strong> ([H⁺] > 40 nmol/L) o <strong>alcalemia</strong> ([H⁺] < 40 nmol/L).
+</div>
+
+<h3>El concepto de pH</h3>
+<p>El <strong>pH</strong> se define como el <strong>logaritmo negativo de la concentración de hidrogeniones</strong>:</p>
+
+<div class="formula-box">
+<div class="formula-label">Fórmula del pH</div>
+pH = -log [H⁺]
+</div>
+
+<p>Esto significa que existe una relación inversa entre el pH y la concentración de hidrogeniones:</p>
+<ul class="styled-list">
+<li>Si el pH está <strong>alto</strong> → los hidrogeniones están <strong>bajos</strong></li>
+<li>Si el pH está <strong>bajo</strong> → los hidrogeniones están <strong>altos</strong></li>
+</ul>
+
+<div class="highlight-box green">
+<strong>📌 Rango normal del pH arterial:</strong> 7,35 – 7,45<br>
+• pH < 7,35 = <strong>Acidemia</strong><br>
+• pH > 7,45 = <strong>Alcalemia</strong>
+</div>
+
+<h3>Acidemia vs. Acidosis (y Alcalemia vs. Alcalosis)</h3>
+<p>Es fundamental distinguir estos conceptos:</p>
+<table class="data-table">
+<tr><th>Concepto</th><th>Definición</th></tr>
+<tr><td><strong>Acidemia / Alcalemia</strong></td><td>Describe el <strong>pH en sangre</strong> (valor medido). Acidemia = pH < 7,35; Alcalemia = pH > 7,45.</td></tr>
+<tr><td><strong>Acidosis / Alcalosis</strong></td><td>Describe el <strong>proceso fisiopatológico</strong> que tiende a alterar el pH. Se puede tener una acidosis con un pH normal si existe compensación.</td></tr>
+</table>
+
+<div class="highlight-box orange">
+<strong>⚠️ Importante:</strong> Podemos tener una gasometría con pH NORMAL pero en la que exista una ACIDOSIS o una ALCALOSIS compensada. El término «sobrecompensado» <strong>NO existe</strong>; si el pH es normal con parámetros alterados, se trata de un <strong>trastorno mixto</strong>.
+</div>
+</div>
+
+<div class="content-card">
+<h2>Sistemas de amortiguación (buffer)</h2>
+<p>El organismo mantiene el equilibrio ácido-base mediante tres sistemas principales de regulación:</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+<!-- Sistema Intracelular -->
+<rect x="20" y="20" width="200" height="80" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+<text x="120" y="50" text-anchor="middle" font-weight="700" font-size="14" fill="#1e3a5f">Sistema Intracelular</text>
+<text x="120" y="72" text-anchor="middle" font-size="11" fill="#64748b">Hemoglobina, proteínas</text>
+<text x="120" y="88" text-anchor="middle" font-size="11" fill="#64748b">fosfatos</text>
+
+<!-- Sistema Extracelular -->
+<rect x="250" y="20" width="200" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="350" y="50" text-anchor="middle" font-weight="700" font-size="14" fill="#166534">Sistema Extracelular</text>
+<text x="350" y="72" text-anchor="middle" font-size="11" fill="#64748b">Bicarbonato (HCO₃⁻)</text>
+<text x="350" y="88" text-anchor="middle" font-size="11" fill="#64748b">Proteínas plasmáticas</text>
+
+<!-- Sistema Renal -->
+<rect x="480" y="20" width="200" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="580" y="50" text-anchor="middle" font-weight="700" font-size="14" fill="#92400e">Sistema Renal</text>
+<text x="580" y="72" text-anchor="middle" font-size="11" fill="#64748b">Reabsorción de HCO₃⁻</text>
+<text x="580" y="88" text-anchor="middle" font-size="11" fill="#64748b">Excreción de H⁺</text>
+
+<!-- Arrows -->
+<text x="120" y="130" text-anchor="middle" font-size="20" fill="#94a3b8">▼</text>
+<text x="350" y="130" text-anchor="middle" font-size="20" fill="#94a3b8">▼</text>
+<text x="580" y="130" text-anchor="middle" font-size="20" fill="#94a3b8">▼</text>
+
+<!-- Action boxes -->
+<rect x="20" y="140" width="200" height="50" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+<text x="120" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">Acción inmediata</text>
+<text x="120" y="178" text-anchor="middle" font-size="11" fill="#64748b">Segundos a minutos</text>
+
+<rect x="250" y="140" width="200" height="50" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1"/>
+<text x="350" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">Acción rápida</text>
+<text x="350" y="178" text-anchor="middle" font-size="11" fill="#64748b">Minutos (respiración)</text>
+
+<rect x="480" y="140" width="200" height="50" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+<text x="580" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">Acción lenta</text>
+<text x="580" y="178" text-anchor="middle" font-size="11" fill="#64748b">Horas a días (riñón)</text>
+
+<!-- Central equation -->
+<rect x="100" y="220" width="500" height="70" rx="12" fill="#1e3a5f"/>
+<text x="350" y="252" text-anchor="middle" font-weight="800" font-size="20" fill="white">CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻</text>
+<text x="350" y="275" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.7)">Reacción catalizada por la anhidrasa carbónica (AC)</text>
+</svg>
+</div>
+
+<h3>Funciones de cada sistema</h3>
+<p><strong>Pulmones (respiratorio):</strong> Eliminan CO₂ mediante la ventilación. Al aumentar la frecuencia respiratoria, se elimina más CO₂, lo que reduce la concentración de H⁺ y eleva el pH.</p>
+<p><strong>Riñones (metabólico):</strong> Regulan la excreción de H⁺ y la reabsorción de bicarbonato (HCO₃⁻). Son el sistema más potente pero de acción más lenta (horas a días).</p>
+</div>
+
+<div class="content-card">
+<h2>Relaciones fundamentales</h2>
+<p>Comprender estas relaciones es esencial para interpretar cualquier gasometría:</p>
+
+<table class="data-table">
+<tr><th>Parámetro</th><th>Si SUBE</th><th>Si BAJA</th><th>Efecto sobre H⁺</th><th>Resultado</th></tr>
+<tr><td><strong>HCO₃⁻</strong></td><td>H⁺ bajan</td><td>H⁺ suben</td><td>Relación inversa</td><td>Alcalosis / Acidosis metabólica</td></tr>
+<tr><td><strong>pCO₂</strong></td><td>H⁺ suben</td><td>H⁺ bajan</td><td>Relación directa</td><td>Acidosis / Alcalosis respiratoria</td></tr>
+</table>
+
+<div class="highlight-box">
+<strong>🧠 Regla mnemotécnica:</strong><br>
+• <strong>Acidosis</strong> = «Estoy PERDIENDO BASES [HCO₃⁻] o estoy GANANDO ÁCIDOS [H⁺ + CO₂]»<br>
+• <strong>Alcalosis</strong> = «Estoy GANANDO BASES [HCO₃⁻] o estoy PERDIENDO ÁCIDOS [H⁺ + CO₂]»
+</div>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 1</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Acidemia</div>
+<div class="definition">Estado en el que el pH arterial es inferior a 7,35.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Alcalemia</div>
+<div class="definition">Estado en el que el pH arterial es superior a 7,45.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Acidosis</div>
+<div class="definition">Proceso fisiopatológico que tiende a disminuir el pH. Puede existir con pH normal si hay compensación.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Alcalosis</div>
+<div class="definition">Proceso fisiopatológico que tiende a aumentar el pH.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Amortiguador (Buffer)</div>
+<div class="definition">Sustancia que resiste cambios de pH al aceptar o donar protones.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Anhidrasa carbónica</div>
+<div class="definition">Enzima que cataliza la conversión de CO₂ + H₂O ↔ H₂CO₃.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 2: Valores Normales -->
+<div class="module-section" id="mod-mod2">
+<div class="module-header">
+<span class="module-num">02</span>
+<h1>Valores Normales de la Gasometría Arterial</h1>
+<p>Conocer los rangos de referencia es el primer paso para la interpretación</p>
+</div>
+
+<div class="content-card">
+<h2>¿Qué es una gasometría?</h2>
+<p>La <strong>gasometría arterial</strong> es la medición de los gases disueltos en una muestra de sangre arterial mediante un gasómetro. Es la mejor prueba para el estudio del intercambio pulmonar de gases y el equilibrio ácido-base.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 650 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="30" width="160" height="60" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+<text x="90" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Punción arterial</text>
+<text x="90" y="72" text-anchor="middle" font-size="10" fill="#dc2626">Extracción de sangre</text>
+
+<polygon points="180,60 195,52 195,68" fill="#64748b"/>
+
+<rect x="200" y="20" width="160" height="80" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+<text x="280" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Gasómetro</text>
+<text x="280" y="68" text-anchor="middle" font-size="10" fill="#3b82f6">Análisis automatizado</text>
+<text x="280" y="84" text-anchor="middle" font-size="10" fill="#3b82f6">Resultados en minutos</text>
+
+<polygon points="370,60 385,52 385,68" fill="#64748b"/>
+
+<rect x="390" y="20" width="240" height="80" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="510" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Informe de resultados</text>
+<text x="510" y="62" text-anchor="middle" font-size="10" fill="#15803d">pH, pCO₂, pO₂, HCO₃⁻,</text>
+<text x="510" y="76" text-anchor="middle" font-size="10" fill="#15803d">BE, electrolitos, lactato</text>
+</svg>
+</div>
+
+<div class="highlight-box orange">
+<strong>🩺 Nota clínica:</strong> Es fundamental que la muestra sea <strong>arterial</strong> (no venosa) para una interpretación correcta. Una muestra venosa tiene valores diferentes de pCO₂, pO₂ y pH.
+</div>
+</div>
+
+<div class="content-card">
+<h2>Valores de referencia</h2>
+<p>A continuación se presentan los valores normales de la gasometría arterial. Memoriza estos rangos, ya que son la base de toda la interpretación:</p>
+
+<table class="data-table">
+<tr><th>Parámetro</th><th>Valor normal</th><th>Unidad</th><th>Significado</th></tr>
+<tr>
+<td><strong>pH</strong></td>
+<td><span class="highlight-cell">7,35 – 7,45</span></td>
+<td>—</td>
+<td>Equilibrio ácido-base</td>
+</tr>
+<tr>
+<td><strong>pCO₂</strong></td>
+<td><span class="highlight-cell">35 – 45</span></td>
+<td>mmHg</td>
+<td>Componente respiratorio (ventilación)</td>
+</tr>
+<tr>
+<td><strong>HCO₃⁻</strong></td>
+<td><span class="highlight-cell">22 – 26</span></td>
+<td>mEq/L</td>
+<td>Componente metabólico (buffer)</td>
+</tr>
+<tr>
+<td><strong>pO₂</strong></td>
+<td><span class="highlight-cell">90 – 100</span></td>
+<td>mmHg</td>
+<td>Oxigenación (ventilación/difusión)</td>
+</tr>
+<tr>
+<td><strong>SO₂</strong></td>
+<td><span class="highlight-cell">> 95%</span></td>
+<td>%</td>
+<td>Saturación de oxígeno</td>
+</tr>
+<tr>
+<td><strong>BE (Base Excess)</strong></td>
+<td><span class="highlight-cell">±2</span></td>
+<td>mEq/L</td>
+<td>Exceso de base (componente metabólico)</td>
+</tr>
+<tr>
+<td><strong>Lactato</strong></td>
+<td><span class="highlight-cell">< 2</span></td>
+<td>mEq/L</td>
+<td>Metabolismo anaerobio</td>
+</tr>
+</table>
+
+<div class="highlight-box green">
+<strong>💡 Truco mnemotécnico:</strong> Recuerda los valores clave con la regla del <strong>«4»</strong>:<br>
+• pH: 7,<strong>4</strong>0 (valor medio normal)<br>
+• pCO₂: <strong>4</strong>0 mmHg<br>
+• HCO₃⁻: <strong>24</strong> (contiene un 4)<br>
+• pO₂: ~9<strong>0</strong>-10<strong>0</strong> (múltiplos de 10)<br>
+• BE: <strong>±2</strong>
+</div>
+</div>
+
+<div class="content-card">
+<h2>Interpretación de cada parámetro</h2>
+
+<h3>pH (7,35-7,45)</h3>
+<p>Es el parámetro principal que nos da el <strong>nombre del diagnóstico</strong>. Indica si el equilibrio de los sistemas de amortiguación se ha perdido hacia la acidez o la alcalinidad.</p>
+<ul class="styled-list">
+<li><strong>pH < 7,35</strong> → Acidemia (predomina la acidez)</li>
+<li><strong>pH > 7,45</strong> → Alcalemia (predomina la alcalinidad)</li>
+<li><strong>pH 7,35-7,45</strong> → Normal o trastorno compensado</li>
+</ul>
+
+<h3>pCO₂ (35-45 mmHg)</h3>
+<p>Refleja la <strong>ventilación pulmonar</strong>. El CO₂ en sangre está en equilibrio con el ácido carbónico (H₂CO₃), por lo que indirectamente mide la concentración de H⁺. A mayor pCO₂, mayor concentración de H⁺.</p>
+<ul class="styled-list">
+<li><strong>pCO₂ > 45 mmHg</strong> → Hipoventilación → Acidosis respiratoria</li>
+<li><strong>pCO₂ < 35 mmHg</strong> → Hiperventilación → Alcalosis respiratoria</li>
+</ul>
+
+<h3>HCO₃⁻ (22-26 mEq/L)</h3>
+<p>Es el <strong>principal amortiguador metabólico</strong>. Representa la concentración de bicarbonato en el plasma.</p>
+<ul class="styled-list">
+<li><strong>HCO₃⁻ < 22 mEq/L</strong> → Déficit de base → Acidosis metabólica</li>
+<li><strong>HCO₃⁻ > 26 mEq/L</strong> → Exceso de base → Alcalosis metabólica</li>
+</ul>
+
+<h3>pO₂ (90-100 mmHg)</h3>
+<p>Refleja la <strong>oxigenación</strong> de la sangre. Depende de la ventilación, difusión y perfusión pulmonar. Valores por debajo de 60 mmHg indican hipoxemia significativa.</p>
+
+<h3>BE (Base Excess, ±2 mEq/L)</h3>
+<p>Representa la <strong>respuesta real del cambio de base</strong>, incluyendo el HCO₃⁻. Es útil para cuantificar el componente metabólico.</p>
+<ul class="styled-list">
+<li><strong>BE < -2</strong> → Déficit de base → Acidosis metabólica</li>
+<li><strong>BE > +2</strong> → Exceso de base → Alcalosis metabólica</li>
+</ul>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 2</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Gasometría arterial</div>
+<div class="definition">Análisis de gases en sangre arterial que mide pH, pCO₂, pO₂, HCO₃⁻ y otros parámetros.</div>
+</div>
+<div class="glossary-item">
+<div class="term">pCO₂</div>
+<div class="definition">Presión parcial de CO₂ en sangre. Refleja la ventilación alveolar.</div>
+</div>
+<div class="glossary-item">
+<div class="term">pO₂</div>
+<div class="definition">Presión parcial de O₂ en sangre. Refleja la oxigenación.</div>
+</div>
+<div class="glossary-item">
+<div class="term">HCO₃⁻</div>
+<div class="definition">Bicarbonato. Principal buffer del sistema extracelular.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Base Excess (BE)</div>
+<div class="definition">Cantidad de ácido o base necesario para normalizar el pH a pCO₂ de 40 mmHg.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Hipoxemia</div>
+<div class="definition">Disminución de la presión de oxígeno en sangre arterial (pO₂ < 60 mmHg).</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 3: 4 Pasos -->
+<div class="module-section" id="mod-mod3">
+<div class="module-header">
+<span class="module-num">03</span>
+<h1>Interpretación de la Gasometría en 4 Pasos</h1>
+<p>Método sistemático para interpretar cualquier gasometría arterial</p>
+</div>
+
+<div class="content-card">
+<h2>Visión general del método</h2>
+<p>Para interpretar correctamente una gasometría, sigue estos <strong>4 pasos</strong> de forma secuencial. Cada paso te llevará más cerca del diagnóstico correcto.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg">
+<!-- Step 1 -->
+<rect x="20" y="30" width="150" height="60" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+<text x="95" y="55" text-anchor="middle" font-weight="800" font-size="18" fill="#dc2626">PASO 1</text>
+<text x="95" y="75" text-anchor="middle" font-size="11" fill="#991b1b">¿Ácido o Básico?</text>
+
+<polygon points="180,60 195,52 195,68" fill="#64748b"/>
+
+<!-- Step 2 -->
+<rect x="200" y="30" width="150" height="60" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+<text x="275" y="55" text-anchor="middle" font-weight="800" font-size="18" fill="#2563eb">PASO 2</text>
+<text x="275" y="75" text-anchor="middle" font-size="11" fill="#1e40af">Metabólico o Respiratorio?</text>
+
+<polygon points="360,60 375,52 375,68" fill="#64748b"/>
+
+<!-- Step 3 -->
+<rect x="380" y="30" width="150" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="455" y="55" text-anchor="middle" font-weight="800" font-size="18" fill="#16a34a">PASO 3</text>
+<text x="455" y="75" text-anchor="middle" font-size="11" fill="#166534">¿Está compensado?</text>
+
+<polygon points="540,60 555,52 555,68" fill="#64748b"/>
+
+<!-- Step 4 -->
+<rect x="560" y="30" width="120" height="60" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="620" y="55" text-anchor="middle" font-weight="800" font-size="18" fill="#d97706">PASO 4</text>
+<text x="620" y="75" text-anchor="middle" font-size="11" fill="#92400e">¿Mixto?</text>
+
+<!-- Labels below -->
+<text x="95" y="115" text-anchor="middle" font-size="10" fill="#64748b">Evaluar pH</text>
+<text x="275" y="115" text-anchor="middle" font-size="10" fill="#64748b">Evaluar HCO₃⁻ y pCO₂</text>
+<text x="455" y="115" text-anchor="middle" font-size="10" fill="#64748b">Evaluar compensación</text>
+<text x="620" y="115" text-anchor="middle" font-size="10" fill="#64748b">Anion Gap / Delta Gap</text>
+
+<!-- Summary boxes -->
+<rect x="20" y="130" width="660" height="55" rx="10" fill="#1e3a5f"/>
+<text x="350" y="155" text-anchor="middle" font-size="13" fill="white" font-weight="600">Resultado: Diagnóstico completo del trastorno ácido-base</text>
+<text x="350" y="172" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.7)">Ejemplo: «Acidosis metabólica con anion gap elevado, parcialmente compensada»</text>
+</svg>
+</div>
+</div>
+
+<div class="content-card">
+<h2>Paso 1: ¿Es ácido o básico?</h2>
+<p>El primer paso es siempre mirar el <strong>pH</strong>. Este valor te dice si hay predominio de acidez o alcalinidad.</p>
+
+<div class="step-card">
+<div class="step-num">1</div>
+<h3>Evaluar el pH</h3>
+<p>Compara el valor del pH con el rango normal (7,35-7,45):</p>
+<table class="data-table">
+<tr><th>pH</th><th>Diagnóstico</th><th>Significado</th></tr>
+<tr><td>< 7,35</td><td><strong style="color:#ef4444">Acidemia</strong></td><td>Predominio de H⁺</td></tr>
+<tr><td>7,35 – 7,45</td><td><strong style="color:#16a34a">Normal</strong></td><td>Equilibrio o compensación completa</td></tr>
+<tr><td>> 7,45</td><td><strong style="color:#2563eb">Alcalemia</strong></td><td>Predominio de bases</td></tr>
+</table>
+</div>
+
+<div class="highlight-box">
+<strong>🔍 Truco:</strong> Recuerda que la <strong>«D» de Acidemia</strong> se asocia con <strong>«Desciende»</strong> el pH, y la <strong>«L» de Alcalemia</strong> se asocia con <strong>«Levanta»</strong> el pH.
+</div>
+</div>
+
+<div class="content-card">
+<h2>Paso 2: ¿Es metabólico o respiratorio?</h2>
+<p>Una vez determinado si es acidemia o alcalemia, se identifica el <strong>trastorno primario</strong> mirando qué parámetro ha cambiado en la misma dirección que el pH.</p>
+
+<div class="step-card">
+<div class="step-num">2</div>
+<h3>Identificar el trastorno primario</h3>
+<p>Compara la dirección del cambio del pH con el HCO₃⁻ y la pCO₂:</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
+<!-- Acidemia branch -->
+<text x="150" y="30" text-anchor="middle" font-weight="800" font-size="16" fill="#dc2626">ACIDEMIA (pH ↓)</text>
+<line x1="150" y1="40" x2="150" y2="55" stroke="#dc2626" stroke-width="2"/>
+
+<text x="70" y="75" text-anchor="middle" font-size="12" fill="#166534">HCO₃⁻ ↓</text>
+<rect x="10" y="85" width="120" height="40" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="70" y="110" text-anchor="middle" font-weight="700" font-size="13" fill="#166534">Metabólica</text>
+
+<text x="230" y="75" text-anchor="middle" font-size="12" fill="#991b1b">pCO₂ ↑</text>
+<rect x="170" y="85" width="120" height="40" rx="8" fill="#fee2e2" stroke="#f87171" stroke-width="2"/>
+<text x="230" y="110" text-anchor="middle" font-weight="700" font-size="13" fill="#991b1b">Respiratoria</text>
+
+<!-- Alcalemia branch -->
+<text x="450" y="30" text-anchor="middle" font-weight="800" font-size="16" fill="#2563eb">ALCALEMIA (pH ↑)</text>
+<line x1="450" y1="40" x2="450" y2="55" stroke="#2563eb" stroke-width="2"/>
+
+<text x="370" y="75" text-anchor="middle" font-size="12" fill="#166534">HCO₃⁻ ↑</text>
+<rect x="310" y="85" width="120" height="40" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+<text x="370" y="110" text-anchor="middle" font-weight="700" font-size="13" fill="#166534">Metabólica</text>
+
+<text x="530" y="75" text-anchor="middle" font-size="12" fill="#1e40af">pCO₂ ↓</text>
+<rect x="470" y="85" width="120" height="40" rx="8" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
+<text x="530" y="110" text-anchor="middle" font-weight="700" font-size="13" fill="#1e40af">Respiratoria</text>
+
+<!-- Summary -->
+<rect x="50" y="160" width="550" height="100" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="325" y="185" text-anchor="middle" font-weight="700" font-size="13" fill="#1e3a5f">Regla fundamental:</text>
+<text x="325" y="205" text-anchor="middle" font-size="12" fill="#475569">El trastorno primario es aquel cuyo parámetro (HCO₃⁻ o pCO₂)</text>
+<text x="325" y="222" text-anchor="middle" font-size="12" fill="#475569">cambia en la MISMA dirección que el pH</text>
+<text x="325" y="245" text-anchor="middle" font-size="11" fill="#94a3b8">• pH↓ + HCO₃⁻↓ = Acidosis metabólica</text>
+<text x="325" y="258" text-anchor="middle" font-size="11" fill="#94a3b8">• pH↓ + pCO₂↑ = Acidosis respiratoria</text>
+</svg>
+</div>
+</div>
+</div>
+
+<div class="content-card">
+<h2>Paso 3: ¿Está compensado?</h2>
+<p>La compensación es la respuesta del sistema opuesto (pulmones o riñones) para intentar corregir el trastorno primario.</p>
+
+<div class="step-card">
+<div class="step-num">3</div>
+<h3>Evaluar la compensación</h3>
+<p><strong>Regla general:</strong> El sistema compensador siempre se mueve en la <strong>misma dirección</strong> que el parámetro primario alterado.</p>
+
+<div class="highlight-box green">
+<strong>🎵 Regla mnemotécnica (con melodía):</strong><br>
+• «Si baja el HCO₃⁻ → baja la pCO₂»<br>
+• «Si sube el HCO₃⁻ → sube la pCO₂»<br>
+• «Si baja la pCO₂ → baja el HCO₃⁻»<br>
+• «Si sube la pCO₂ → sube el HCO₃⁻»
+</div>
+
+<h3>Grados de compensación</h3>
+<table class="data-table">
+<tr><th>Grado</th><th>pH</th><th>Significado</th></tr>
+<tr><td><strong>No compensado</strong></td><td>Anormal (lejos de normal)</td><td>Sin respuesta del sistema opuesto aún</td></tr>
+<tr><td><strong>Parcialmente compensado</strong></td><td>Anormal (tendiendo a normal)</td><td>El sistema opuesto ha respondido pero no ha normalizado el pH</td></tr>
+<tr><td><strong>Completamente compensado</strong></td><td>Normal (7,35-7,45)</td><td>El sistema opuesto ha corregido el pH al rango normal</td></tr>
+</table>
+</div>
+</div>
+
+<div class="content-card">
+<h2>Paso 4: ¿Es un trastorno mixto?</h2>
+<p>Cuando el pH está dentro del rango normal pero tanto el HCO₃⁻ como la pCO₂ están anormales, o cuando existe una discrepancia entre los valores esperados y los observados, se sospecha un <strong>trastorno mixto</strong>.</p>
+
+<div class="highlight-box red">
+<strong>⚠️ Regla de oro:</strong> El término «sobrecompensado» <strong>NO existe</strong>. Si el pH es normal con parámetros alterados, se trata de un <strong>trastorno mixto</strong> (una acidosis y una alcalosis coexistiendo).
+</div>
+
+<div class="step-card">
+<div class="step-num">4</div>
+<h3>Cálculo del Anion Gap y Delta Gap</h3>
+<p>Para trastornos metabólicos, se calcula el <strong>Anion Gap</strong> para clasificar la acidosis metabólica y el <strong>Delta Gap</strong> para detectar trastornos mixtos. Estos se explican en el Módulo 5.</p>
+</div>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 3</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Trastorno primario</div>
+<div class="definition">El proceso inicial que altera el equilibrio ácido-base (metabólico o respiratorio).</div>
+</div>
+<div class="glossary-item">
+<div class="term">Compensación</div>
+<div class="definition">Respuesta fisiológica del sistema opuesto para intentar normalizar el pH.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Trastorno mixto</div>
+<div class="definition">Coexistencia de dos trastornos ácido-base diferentes (ej: acidosis metabólica + alcalosis respiratoria).</div>
+</div>
+<div class="glossary-item">
+<div class="term">No compensado</div>
+<div class="definition">Trastorno primario sin respuesta compensadora detectable.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Parcialmente compensado</div>
+<div class="definition">El sistema compensador ha respondido pero el pH sigue fuera de rango normal.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Completamente compensado</div>
+<div class="definition">El pH se ha normalizado gracias a la compensación del sistema opuesto.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 4: Acidosis y Alcalosis Metabólicas -->
+<div class="module-section" id="mod-mod4">
+<div class="module-header">
+<span class="module-num">04</span>
+<h1>Acidosis y Alcalosis Metabólicas</h1>
+<p>Clasificación, causas y características de los trastornos metabólicos</p>
+</div>
+
+<div class="content-card">
+<h2>Acidosis metabólica</h2>
+<p>La <strong>acidosis metabólica</strong> se define por una disminución del bicarbonato sérico (< 22 mEq/L) con un pH < 7,35. Se clasifica según el <strong>anion gap</strong>:</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg">
+<!-- Title -->
+<text x="300" y="30" text-anchor="middle" font-weight="800" font-size="18" fill="#dc2626">CLASIFICACIÓN DE LA ACIDOSIS METABÓLICA</text>
+
+<!-- Anion Gap Normal -->
+<rect x="30" y="50" width="250" height="280" rx="12" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+<text x="155" y="75" text-anchor="middle" font-weight="700" font-size="14" fill="#92400e">ANION GAP NORMAL</text>
+<text x="155" y="92" text-anchor="middle" font-size="11" fill="#78716c">(Acidosis hipercloremica)</text>
+
+<line x1="155" y1="100" x2="155" y2="115" stroke="#fbbf24" stroke-width="1.5"/>
+
+<text x="60" y="135" font-size="12" fill="#44403c">• Diarrea severa</text>
+<text x="60" y="155" font-size="12" fill="#44403c">• Acidosis tubular renal</text>
+<text x="60" y="175" font-size="12" fill="#44403c">  (tipos I, II y IV)</text>
+<text x="60" y="195" font-size="12" fill="#44403c">• Fístula pancreática</text>
+<text x="60" y="215" font-size="12" fill="#44403c">• Ureterosigmoidostomía</text>
+<text x="60" y="235" font-size="12" fill="#44403c">• Inhibidores de</text>
+<text x="60" y="250" font-size="12" fill="#44403c">  anhidrasa carbónica</text>
+<text x="60" y="270" font-size="12" fill="#44403c">• Solución salina 0.9%</text>
+<text x="60" y="285" font-size="12" fill="#44403c">  en grandes volúmenes</text>
+<text x="60" y="305" font-size="12" fill="#44403c">• Hipoaldosteronismo</text>
+
+<!-- Anion Gap Elevado -->
+<rect x="320" y="50" width="250" height="280" rx="12" fill="#fee2e2" stroke="#f87171" stroke-width="2"/>
+<text x="445" y="75" text-anchor="middle" font-weight="700" font-size="14" fill="#991b1b">ANION GAP ELEVADO</text>
+<text x="445" y="92" text-anchor="middle" font-size="11" fill="#78716c">(Acidosis normoclorémica)</text>
+
+<line x1="445" y1="100" x2="445" y2="115" stroke="#f87171" stroke-width="1.5"/>
+
+<text x="350" y="135" font-size="12" fill="#44403c">• Cetoacidosis diabética</text>
+<text x="350" y="155" font-size="12" fill="#44403c">• Uremia</text>
+<text x="350" y="175" font-size="12" fill="#44403c">• Acidosis láctica</text>
+<text x="350" y="195" font-size="12" fill="#44403c">• Salicilatos (aspirina)</text>
+<text x="350" y="215" font-size="12" fill="#44403c">• Metanol</text>
+<text x="350" y="235" font-size="12" fill="#44403c">• Etanol</text>
+<text x="350" y="255" font-size="12" fill="#44403c">• Etilenglicol</text>
+<text x="350" y="275" font-size="12" fill="#44403c">• Paralaldehído</text>
+<text x="350" y="295" font-size="12" fill="#44403c">• Otros tóxicos</text>
+<text x="350" y="315" font-size="12" fill="#44403c">• Insuficiencia renal</text>
+</svg>
+</div>
+
+<h3>Mnemotécnica para AG elevado: «MUDPILES»</h3>
+<div class="highlight-box red">
+<strong>M</strong> - Metanol<br>
+<strong>U</strong> - Uremia<br>
+<strong>D</strong> - Diabética (cetoacidosis)<br>
+<strong>P</strong> - Paralaldehído / Propilenglicol<br>
+<strong>I</strong> - Isoniazida / Infección / Iron (hierro)<br>
+<strong>L</strong> - Lactato (acidosis láctica)<br>
+<strong>E</strong> - Etilenglicol<br>
+<strong>S</strong> - Salicilatos
+</div>
+</div>
+
+<div class="content-card">
+<h2>Alcalosis metabólica</h2>
+<p>La <strong>alcalosis metabólica</strong> se define por un aumento del bicarbonato sérico (> 26 mEq/L) con un pH > 7,45.</p>
+
+<h3>Clasificación según la respuesta a la solución salina</h3>
+<table class="data-table">
+<tr><th>Clasificación</th><th>Clave</th><th>Causas principales</th></tr>
+<tr><td><strong>Sensible a cloro (salino)</strong></td><td>Cloruro urinario < 20 mEq/L</td><td>Vómitos, aspirado gástrico, diuréticos de asa/tiazida, diarrea crónica</td></tr>
+<tr><td><strong>Resistente a cloro (salino)</strong></td><td>Cloruro urinario > 20 mEq/L</td><td>Hiperaldosteronismo, síndrome de Cushing, ingesta excesiva de bases, hipokalemia severa</td></tr>
+</table>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 4</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Acidosis hipercloremica</div>
+<div class="definition">Acidosis metabólica con anion gap normal. Se acompaña de hiperclorhemia.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Acidosis normoclorémica</div>
+<div class="definition">Acidosis metabólica con anion gap elevado. Los aniones no medidos reemplazan al bicarbonato.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Cetoacidosis</div>
+<div class="definition">Acumulación de cuerpos cetónicos (beta-hidroxibutirato, acetoacetato). Típica en diabetes mellitus.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Acidosis láctica</div>
+<div class="definition">Acumulación de lactato por metabolismo anaerobio (tipo A: hipoxia; tipo B: otras causas).</div>
+</div>
+<div class="glossary-item">
+<div class="term">MUDPILES</div>
+<div class="definition">Mnemotécnica para recordar las causas de acidosis metabólica con anion gap elevado.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Acidosis tubular renal</div>
+<div class="definition">Trastorno renal que impide la correcta excreción de ácidos o reabsorción de bicarbonato.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 5: Brecha Aniónica -->
+<div class="module-section" id="mod-mod5">
+<div class="module-header">
+<span class="module-num">05</span>
+<h1>Brecha Aniónica (Anion Gap)</h1>
+<p>Cálculo, interpretación y corrección del anion gap</p>
+</div>
+
+<div class="content-card">
+<h2>Concepto de brecha aniónica</h2>
+<p>La <strong>brecha aniónica (BA)</strong> se basa en la <strong>ley de la neutralidad eléctrica</strong>: en una solución acuosa, la cantidad de cationes debe ser igual a la de aniones. Sin embargo, en la práctica clínica solo medimos algunos iones, por lo que existe una «brecha» que representa los aniones no medidos.</p>
+
+<div class="formula-box">
+<div class="formula-label">Fórmula estándar del Anion Gap</div>
+AG = Na⁺ - (Cl⁻ + HCO₃⁻)
+</div>
+
+<div class="highlight-box">
+<strong>📌 Valor normal del AG:</strong> 7 ± 2 mEq/L (rango: 5-9 mEq/L) cuando los iones no medidos están en concentraciones normales.<br><br>
+<strong>Fórmula con potasio:</strong> AG = (Na⁺ + K⁺) - (Cl⁻ + HCO₃⁻) → valor normal: 12 ± 2 mEq/L
+</div>
+
+<h3>¿Qué incluye la brecha aniónica?</h3>
+<p>Los aniones no medidos que componen la brecha incluyen:</p>
+<ul class="styled-list">
+<li><strong>Albúmina</strong> (principal componente, contribuye ~11 mEq/L)</li>
+<li>Fosfato</li>
+<li>Sulfato</li>
+<li>Ácidos orgánicos (lactato, cetoácidos)</li>
+<li>Proteínas ácidas</li>
+</ul>
+</div>
+
+<div class="content-card">
+<h2>Corrección por albúmina</h2>
+<p>La albúmina es el principal anión no medido. Cuando hay <strong>hipoalbuminemia</strong>, el AG se subestima y debe corregirse.</p>
+
+<div class="formula-box">
+<div class="formula-label">Fórmula de corrección por albúmina</div>
+AG corregido = AG medido + 2,5 × (4 - albúmina sérica g/dL)
+</div>
+
+<div class="highlight-box orange">
+<strong>⚠️ Regla práctica:</strong> Por cada 1 g/dL que baja la albúmina por debajo de 4 g/dL, el AG disminuye aproximadamente 2,5 mEq/L. Si no se corrige, se puede pasar por alto una acidosis metabólica con AG elevado.
+</div>
+
+<h3>Ejemplo de corrección</h3>
+<p>Paciente con Na⁺ = 140, Cl⁻ = 105, HCO₃⁻ = 18, albúmina = 2 g/dL:</p>
+<ul class="styled-list">
+<li>AG medido = 140 - (105 + 18) = <strong>17 mEq/L</strong> (ligeramente elevado)</li>
+<li>AG corregido = 17 + 2,5 × (4 - 2) = 17 + 5 = <strong>22 mEq/L</strong> (claramente elevado)</li>
+</ul>
+</div>
+
+<div class="content-card">
+<h2>Delta Gap (brecha delta)</h2>
+<p>El <strong>Delta Gap</strong> se utiliza para detectar trastornos ácido-base mixtos. Compara el aumento del AG con la disminución del bicarbonato.</p>
+
+<div class="formula-box">
+<div class="formula-label">Fórmula del Delta Gap</div>
+ΔAG = AG medido - AG normal (12)<br>
+ΔHCO₃⁻ = HCO₃⁻ normal (24) - HCO₃⁻ medido<br>
+Relación = ΔAG / ΔHCO₃⁻
+</div>
+
+<h3>Interpretación del Delta Gap</h3>
+<table class="data-table">
+<tr><th>Relación ΔAG/ΔHCO₃⁻</th><th>Interpretación</th></tr>
+<tr><td>< 1</td><td>Acidosis metabólica con AG elevado + acidosis metabólica con AG normal</td></tr>
+<tr><td>1 - 2</td><td>Acidosis metabólica con AG elevado pura</td></tr>
+<tr><td>> 2</td><td>Acidosis metabólica con AG elevado + alcalosis metabólica</td></tr>
+</table>
+
+<div class="highlight-box green">
+<strong>🔍 Fórmula rápida alternativa:</strong><br>
+HCO₃⁻ corregido = HCO₃⁻ medido + ΔAG<br>
+• Si HCO₃⁻ corregido > 26 → alcalosis metabólica concurrente<br>
+• Si HCO₃⁻ corregido < 22 → acidosis metabólica con AG normal concurrente
+</div>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 5</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Anion Gap (AG)</div>
+<div class="definition">Diferencia entre cationes medidos y aniones medidos. Representa aniones no medidos.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Corrección por albúmina</div>
+<div class="definition">Ajuste del AG que tiene en cuenta el nivel sérico de albúmina.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Delta Gap</div>
+<div class="definition">Diferencia entre el AG medido y el normal. Útil para detectar trastornos mixtos.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Hipoalbuminemia</div>
+<div class="definition">Disminución de albúmina sérica (< 4 g/dL). Reduce artificialmente el AG.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Aniones no medidos</div>
+<div class="definition">Albúmina, fosfato, sulfato, lactato, cetoácidos y otros aniones orgánicos.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 6: Clasificación Clínica -->
+<div class="module-section" id="mod-mod6">
+<div class="module-header">
+<span class="module-num">06</span>
+<h1>Trastornos Ácido-Base: Clasificación Clínica</h1>
+<p>Correlación entre la situación clínica y el trastorno ácido-base</p>
+</div>
+
+<div class="content-card">
+<h2>Principales causas de trastornos ácido-base</h2>
+<p>La identificación del trastorno ácido-base debe siempre correlacionarse con el contexto clínico del paciente.</p>
+
+<div class="diagram-container">
+<svg viewBox="0 0 700 560" xmlns="http://www.w3.org/2000/svg">
+<!-- Title -->
+<text x="350" y="25" text-anchor="middle" font-weight="800" font-size="18" fill="#1e3a5f">TOP DE TRASTORNOS ÁCIDO-BASE POR FRECUENCIA</text>
+
+<!-- ==================== ACIDOSIS METABÓLICA (superior izquierda) ==================== -->
+<rect x="10" y="40" width="330" height="200" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+<text x="175" y="62" text-anchor="middle" font-weight="800" font-size="14" fill="#dc2626">ACIDOSIS METABÓLICA</text>
+<text x="175" y="78" text-anchor="middle" font-size="10" fill="#991b1b">★ La más frecuente en UCI</text>
+<line x1="30" y1="85" x2="320" y2="85" stroke="#fca5a5" stroke-width="1"/>
+<rect x="25" y="92" width="300" height="22" rx="4" fill="#fee2e2"/>
+<text x="35" y="107" font-size="11" fill="#991b1b"><tspan font-weight="700">Shock / Sepsis</tspan> → Lactacidosis (tipo A)</text>
+<rect x="25" y="118" width="300" height="22" rx="4" fill="#fee2e2"/>
+<text x="35" y="133" font-size="11" fill="#991b1b"><tspan font-weight="700">Cetoacidosis diabética</tspan> (CAD)</text>
+<rect x="25" y="144" width="300" height="22" rx="4" fill="#fee2e2"/>
+<text x="35" y="159" font-size="11" fill="#991b1b"><tspan font-weight="700">Insuficiencia renal</tspan> / Uremia</text>
+<rect x="25" y="170" width="300" height="22" rx="4" fill="#fee2e2"/>
+<text x="35" y="185" font-size="11" fill="#991b1b"><tspan font-weight="700">Diarrea severa</tspan> → AG normal</text>
+<rect x="25" y="196" width="300" height="22" rx="4" fill="#fee2e2"/>
+<text x="35" y="211" font-size="11" fill="#991b1b"><tspan font-weight="700">Intoxicaciones</tspan> (metanol, AAS, etilenglicol)</text>
+
+<!-- ==================== ALCALOSIS METABÓLICA (superior derecha) ==================== -->
+<rect x="360" y="40" width="330" height="200" rx="12" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+<text x="525" y="62" text-anchor="middle" font-weight="800" font-size="14" fill="#16a34a">ALCALOSIS METABÓLICA</text>
+<text x="525" y="78" text-anchor="middle" font-size="10" fill="#166534">↑ HCO₃⁻ primario</text>
+<line x1="380" y1="85" x2="670" y2="85" stroke="#86efac" stroke-width="1"/>
+<rect x="375" y="92" width="300" height="22" rx="4" fill="#dcfce7"/>
+<text x="385" y="107" font-size="11" fill="#166534"><tspan font-weight="700">Vómitos / SNG</tspan> → Pérdida de HCl</text>
+<rect x="375" y="118" width="300" height="22" rx="4" fill="#dcfce7"/>
+<text x="385" y="133" font-size="11" fill="#166534"><tspan font-weight="700">Diuréticos</tspan> (asa y tiazidas)</text>
+<rect x="375" y="144" width="300" height="22" rx="4" fill="#dcfce7"/>
+<text x="385" y="159" font-size="11" fill="#166534"><tspan font-weight="700">Hiperaldosteronismo</tspan> primario</text>
+<rect x="375" y="170" width="300" height="22" rx="4" fill="#dcfce7"/>
+<text x="385" y="185" font-size="11" fill="#166534"><tspan font-weight="700">Ingesta excesiva</tspan> de bases</text>
+<rect x="375" y="196" width="300" height="22" rx="4" fill="#dcfce7"/>
+<text x="385" y="211" font-size="11" fill="#166534"><tspan font-weight="700">Síndrome de Cushing</tspan></text>
+
+<!-- ==================== ACIDOSIS RESPIRATORIA (inferior izquierda) ==================== -->
+<rect x="10" y="260" width="330" height="200" rx="12" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
+<text x="175" y="282" text-anchor="middle" font-weight="800" font-size="14" fill="#2563eb">ACIDOSIS RESPIRATORIA</text>
+<text x="175" y="298" text-anchor="middle" font-size="10" fill="#1e40af">↑ pCO₂ por hipoventilación alveolar</text>
+<line x1="30" y1="305" x2="320" y2="305" stroke="#93c5fd" stroke-width="1"/>
+<rect x="25" y="312" width="300" height="22" rx="4" fill="#eff6ff"/>
+<text x="35" y="327" font-size="11" fill="#1e40af"><tspan font-weight="700">EPOC agudizada</tspan> (agudización)</text>
+<rect x="25" y="338" width="300" height="22" rx="4" fill="#eff6ff"/>
+<text x="35" y="353" font-size="11" fill="#1e40af"><tspan font-weight="700">Crisis asmática grave</tspan></text>
+<rect x="25" y="364" width="300" height="22" rx="4" fill="#eff6ff"/>
+<text x="35" y="379" font-size="11" fill="#1e40af"><tspan font-weight="700">Sobredosis opioides</tspan> / sedantes</text>
+<rect x="25" y="390" width="300" height="22" rx="4" fill="#eff6ff"/>
+<text x="35" y="405" font-size="11" fill="#1e40af"><tspan font-weight="700">Enf. neuromusculares</tspan> (GBS, MiA)</text>
+<rect x="25" y="416" width="300" height="22" rx="4" fill="#eff6ff"/>
+<text x="35" y="431" font-size="11" fill="#1e40af"><tspan font-weight="700">Obesidad mórbida</tspan> (SHO / Pickwick)</text>
+
+<!-- ==================== ALCALOSIS RESPIRATORIA (inferior derecha) ==================== -->
+<rect x="360" y="260" width="330" height="200" rx="12" fill="#f3e8ff" stroke="#a855f7" stroke-width="2"/>
+<text x="525" y="282" text-anchor="middle" font-weight="800" font-size="14" fill="#7c3aed">ALCALOSIS RESPIRATORIA</text>
+<text x="525" y="298" text-anchor="middle" font-size="10" fill="#5b21b6">↓ pCO₂ por hiperventilación alveolar</text>
+<line x1="380" y1="305" x2="670" y2="305" stroke="#c084fc" stroke-width="1"/>
+<rect x="375" y="312" width="300" height="22" rx="4" fill="#f5f3ff"/>
+<text x="385" y="327" font-size="11" fill="#5b21b6"><tspan font-weight="700">Ansiedad / Hiperventilación</tspan> psicógena</text>
+<rect x="375" y="338" width="300" height="22" rx="4" fill="#f5f3ff"/>
+<text x="385" y="353" font-size="11" fill="#5b21b6"><tspan font-weight="700">Dolor intenso</tspan></text>
+<rect x="375" y="364" width="300" height="22" rx="4" fill="#f5f3ff"/>
+<text x="385" y="379" font-size="11" fill="#5b21b6"><tspan font-weight="700">Hipoxemia</tspan> (TEP, neumonía)</text>
+<rect x="375" y="390" width="300" height="22" rx="4" fill="#f5f3ff"/>
+<text x="385" y="405" font-size="11" fill="#5b21b6"><tspan font-weight="700">Sepsis</tspan> (fase inicial)</text>
+<rect x="375" y="416" width="300" height="22" rx="4" fill="#f5f3ff"/>
+<text x="385" y="431" font-size="11" fill="#5b21b6"><tspan font-weight="700">Embarazo</tspan> (efecto de la progesterona)</text>
+
+<!-- ==================== RESUMEN INFERIOR ==================== -->
+<rect x="10" y="480" width="680" height="75" rx="12" fill="#1e3a5f"/>
+<text x="350" y="505" text-anchor="middle" font-size="13" fill="white" font-weight="600">Clave clínica: Siempre correlacionar la gasometría con el contexto del paciente</text>
+<text x="350" y="525" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.7)">Shock → Acidosis metabólica | EPOC → Acidosis respiratoria | Vómitos → Alcalosis metabólica</text>
+<text x="350" y="542" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.7)">Diabético descompensado → Cetoacidosis | Hiperventilación → Alcalosis respiratoria</text>
+</svg>
+</div>
+</div>
+
+<div class="content-card">
+<h2>Correlación clínico-laboratorio</h2>
+<table class="data-table">
+<tr><th>Situación clínica</th><th>Trastorno esperado</th><th>Hallazgos típicos</th></tr>
+<tr><td>Shock, sepsis</td><td>Acidosis metabólica (lactacidosis)</td><td>pH↓, HCO₃⁻↓, AG↑, lactato↑</td></tr>
+<tr><td>Cetoacidosis diabética</td><td>Acidosis metabólica con AG elevado</td><td>pH↓, HCO₃⁻↓, AG↑, glucemia↑, cuerpos cetónicos+</td></tr>
+<tr><td>EPOC agudizado</td><td>Acidosis respiratoria</td><td>pH↓, pCO₂↑↑, HCO₃⁻ normal o ↑ (compensación)</td></tr>
+<tr><td>Vómitos persistentes</td><td>Alcalosis metabólica</td><td>pH↑, HCO₃⁻↑, Cl⁻ urinario↓</td></tr>
+<tr><td>Hiperventilación (ansiedad, dolor)</td><td>Alcalosis respiratoria</td><td>pH↑, pCO₂↓, HCO₃⁻ normal o ↓</td></tr>
+<tr><td>Insuficiencia renal avanzada</td><td>Acidosis metabólica</td><td>pH↓, HCO₃⁻↓, AG↑, creatinina↑</td></tr>
+</table>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 6</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Lactacidosis</div>
+<div class="definition">Acidosis metabólica por acumulación de lactato. Tipo A: hipoxia tisular; Tipo B: otras causas.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Cetoacidosis diabética</div>
+<div class="definition">Complicación aguda de la diabetes con acidosis metabólica, hiperglucemia y cetosis.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Hiperventilación</div>
+<div class="definition">Aumento de la ventilación por encima de las necesidades metabólicas. Causa alcalosis respiratoria.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Hipoventilación</div>
+<div class="definition">Disminución de la ventilación alveolar. Causa retención de CO₂ y acidosis respiratoria.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 7: Reglas de Compensación -->
+<div class="module-section" id="mod-mod7">
+<div class="module-header">
+<span class="module-num">07</span>
+<h1>Reglas de Compensación</h1>
+<p>Fórmulas para predecir la respuesta compensatoria esperada</p>
+</div>
+
+<div class="content-card">
+<h2>¿Por qué son importantes las reglas de compensación?</h2>
+<p>Las reglas de compensación permiten predecir cuál debería ser el valor del parámetro compensador. Si el valor observado se desvía significativamente del esperado, se sospecha un <strong>trastorno mixto</strong>.</p>
+</div>
+
+<div class="content-card">
+<h2>Compensación en la Acidosis Metabólica</h2>
+<p>La compensación es <strong>respiratoria</strong> (hiperventilación para eliminar CO₂).</p>
+
+<div class="formula-box">
+<div class="formula-label">Fórmula de Winter</div>
+pCO₂ esperada = 1,5 × HCO₃⁻ + 8 (± 2)
+</div>
+
+<div class="highlight-box green">
+<strong>📌 Regla rápida:</strong> En acidosis metabólica, la pCO₂ esperada es aproximadamente las <strong>últimas dos cifras del pH</strong>.<br>
+Ejemplo: pH 7,25 → pCO₂ esperada ≈ 25 mmHg
+</div>
+</div>
+
+<div class="content-card">
+<h2>Compensación en la Alcalosis Metabólica</h2>
+<p>La compensación es <strong>respiratoria</strong> (hipoventilación para retener CO₂).</p>
+
+<div class="formula-box">
+<div class="formula-label">Compensación esperada</div>
+pCO₂ esperada = 0,7 × HCO₃⁻ + 20 (± 1,5)
+</div>
+
+<div class="highlight-box orange">
+<strong>⚠️ Límite:</strong> La pCO₂ no suele subir por encima de 55-60 mmHg como compensación. Si es mayor, considerar acidosis respiratoria concurrente.
+</div>
+</div>
+
+<div class="content-card">
+<h2>Compensación en los Trastornos Respiratorios</h2>
+
+<h3>Acidosis Respiratoria</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Cambio en HCO₃⁻ por cada 10 mmHg de ↑pCO₂</th></tr>
+<tr><td><strong>Aguda</strong></td><td>↑ 1 mEq/L</td></tr>
+<tr><td><strong>Crónica</strong></td><td>↑ 3,5-4 mEq/L</td></tr>
+</table>
+
+<h3>Alcalosis Respiratoria</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Cambio en HCO₃⁻ por cada 10 mmHg de ↓pCO₂</th></tr>
+<tr><td><strong>Aguda</strong></td><td>↓ 2 mEq/L</td></tr>
+<tr><td><strong>Crónica</strong></td><td>↓ 4-5 mEq/L</td></tr>
+</table>
+</div>
+
+<div class="content-card">
+<h2>📖 Glosario del Módulo 7</h2>
+<div class="glossary-grid">
+<div class="glossary-item">
+<div class="term">Fórmula de Winter</div>
+<div class="definition">Fórmula para calcular la pCO₂ esperada en la acidosis metabólica: 1,5 × HCO₃⁻ + 8.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Compensación aguda</div>
+<div class="definition">Respuesta inmediata (minutos-horas) del sistema opuesto al trastorno primario.</div>
+</div>
+<div class="glossary-item">
+<div class="term">Compensación crónica</div>
+<div class="definition">Respuesta sostenida (días) del sistema opuesto. Máxima compensación posible.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 8: Quiz -->
+<div class="module-section" id="mod-quiz">
+<div class="module-header">
+<span class="module-num">📝</span>
+<h1>Test de Autoevaluación</h1>
+<p>Evalúa tus conocimientos con 10 preguntas aleatorias del banco de 15</p>
+</div>
+
+<div class="quiz-container" id="quizContainer">
+<div class="quiz-header">
+<h2>📝 Test de Autoevaluación</h2>
+<p style="color:var(--text-light);margin-top:8px;">10 preguntas · Banco de 15 preguntas · Respuestas aleatorias</p>
+<div class="quiz-progress">
+<div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div>
+</div>
+<p style="font-size:13px;color:var(--text-light);margin-top:4px;">Pregunta <span id="quizCurrentQ">1</span> de <span id="quizTotalQ">10</span></p>
+</div>
+<div id="quizContent"></div>
+<div id="quizResult" style="display:none;"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ==================== NAVIGATION ====================
+let currentModule = 'welcome';
+const totalModules = 8;
+const moduleOrder = ['welcome','mod1','mod2','mod3','mod4','mod5','mod6','mod7','quiz'];
+
+function showModule(moduleId) {
+document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+const el = document.getElementById('mod-' + moduleId);
+if(el) el.classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+const navItem = document.querySelector(`.nav-item[data-module="${moduleId}"]`);
+if(navItem) navItem.classList.add('active');
+currentModule = moduleId;
+updateProgress();
+window.scrollTo(0, 0);
+}
+
+function toggleSidebar() {
+const sidebar = document.getElementById('sidebar');
+const main = document.getElementById('mainContent');
+const toggle = document.getElementById('sidebarToggle');
+sidebar.classList.toggle('collapsed');
+main.classList.toggle('expanded');
+toggle.classList.toggle('shifted');
+if(!sidebar.classList.contains('collapsed')) {
+toggle.textContent = '☰';
+} else {
+toggle.textContent = '☰';
+}
+}
+
+function updateProgress() {
+const idx = moduleOrder.indexOf(currentModule);
+const pct = ((idx + 1) / totalModules) * 100;
+document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ==================== QUIZ ====================
+const questionBank = [
+{
+q: "¿Cuál es el rango normal del pH arterial?",
+opts: ["7,25-7,35", "7,35-7,45", "7,45-7,55", "7,30-7,50"],
+correct: 1
+},
+{
+q: "¿Qué indica un pH arterial de 7,28?",
+opts: ["Alcalemia", "Equilibrio normal", "Acidemia", "Compensación completa"],
+correct: 2
+},
+{
+q: "¿Cuál es la fórmula estándar del Anion Gap?",
+opts: ["AG = Na⁺ + K⁺ - Cl⁻ - HCO₃⁻", "AG = Na⁺ - (Cl⁻ + HCO₃⁻)", "AG = (Na⁺ + Cl⁻) - HCO₃⁻", "AG = Cl⁻ - (Na⁺ + HCO₃⁻)"],
+correct: 1
+},
+{
+q: "Un paciente tiene: pH 7,30, pCO₂ 55 mmHg, HCO₃⁻ 26 mEq/L. ¿Cuál es el diagnóstico?",
+opts: ["Acidosis metabólica", "Alcalosis respiratoria", "Acidosis respiratoria", "Acidosis mixta"],
+correct: 2
+},
+{
+q: "¿Cuál es el valor normal de pCO₂ arterial?",
+opts: ["25-35 mmHg", "35-45 mmHg", "45-55 mmHg", "30-50 mmHg"],
+correct: 1
+},
+{
+q: "¿Cuál de las siguientes es una causa de acidosis metabólica con anion gap elevado?",
+opts: ["Diarrea severa", "Vómitos", "Cetoacidosis diabética", "Acidosis tubular renal tipo I"],
+correct: 2
+},
+{
+q: "¿Qué indica la relación ΔAG/ΔHCO₃⁻ > 2?",
+opts: ["Acidosis metabólica pura con AG elevado", "Acidosis metabólica con AG elevado + acidosis con AG normal", "Acidosis metabólica con AG elevado + alcalosis metabólica", "Acidosis respiratoria concurrente"],
+correct: 2
+},
+{
+q: "¿Cuál es el valor normal de bicarbonato sérico (HCO₃⁻)?",
+opts: ["18-22 mEq/L", "22-26 mEq/L", "26-30 mEq/L", "20-28 mEq/L"],
+correct: 1
+},
+{
+q: "¿Qué sistema compensa una acidosis metabólica?",
+opts: ["El riñón reabsorbiendo más HCO₃⁻", "El pulmón eliminando más CO₂", "El hígado metabolizando ácidos", "La piel eliminando electrolitos"],
+correct: 1
+},
+{
+q: "La fórmula de corrección del AG por hipoalbuminemia es:",
+opts: ["AG corregido = AG medido + 2 × (4 - albúmina)", "AG corregido = AG medido + 2,5 × (4 - albúmina g/dL)", "AG corregido = AG medido - 2,5 × albúmina", "AG corregido = AG medido + albúmina × 4"],
+correct: 1
+},
+{
+q: "¿Qué causa alcalosis metabólica sensible a cloro?",
+opts: ["Hiperaldosteronismo", "Vómitos o aspirado gástrico", "Ingesta excesiva de bicarbonato", "Síndrome de Cushing"],
+correct: 1
+},
+{
+q: "¿Cuál es el rango normal del Anion Gap (sin potasio)?",
+opts: ["3-7 mEq/L", "7 ± 2 mEq/L", "12 ± 4 mEq/L", "15-20 mEq/L"],
+correct: 1
+},
+{
+q: "Un paciente con pH 7,50, pCO₂ 30 mmHg, HCO₃⁻ 23 mEq/L presenta:",
+opts: ["Acidosis respiratoria", "Alcalosis metabólica", "Alcalosis respiratoria", "Acidosis metabólica"],
+correct: 2
+},
+{
+q: "¿Qué es el BE (Base Excess)?",
+opts: ["Concentración de bicarbonato total", "Cantidad de ácido o base para normalizar el pH a pCO₂ 40 mmHg", "Diferencia entre Na⁺ y Cl⁻", "Presión parcial de oxígeno corregida"],
+correct: 1
+},
+{
+q: "¿Cuál es la causa más frecuente de acidosis láctica tipo A?",
+opts: ["Insuficiencia hepática", "Diabetes mellitus", "Hipoxia e hipoperfusión tisular", "Consumo excesivo de alcohol"],
+correct: 2
+}
+];
+
+let quizQuestions = [];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function shuffleArray(arr) {
+const a = [...arr];
+for(let i = a.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[a[i], a[j]] = [a[j], a[i]];
+}
+return a;
+}
+
+function initQuiz() {
+quizQuestions = shuffleArray(questionBank).slice(0, 10);
+currentQuestion = 0;
+score = 0;
+document.getElementById('quizResult').style.display = 'none';
+document.getElementById('quizContent').style.display = 'block';
+renderQuestion();
+}
+
+function renderQuestion() {
+if(currentQuestion >= quizQuestions.length) {
+showResults();
+return;
+}
+answered = false;
+const q = quizQuestions[currentQuestion];
+const pct = ((currentQuestion) / quizQuestions.length) * 100;
+document.getElementById('quizProgressFill').style.width = pct + '%';
+document.getElementById('quizCurrentQ').textContent = currentQuestion + 1;
+
+// Shuffle options
+const indices = [0,1,2,3];
+const shuffled = shuffleArray(indices);
+const correctShuffled = shuffled.indexOf(q.correct);
+
+let html = `<div class="quiz-question">
+<div class="q-number">Pregunta ${currentQuestion + 1} de ${quizQuestions.length}</div>
+<div class="q-text">${q.q}</div>
+<div class="quiz-options" id="quizOptions">`;
+
+const letters = ['A','B','C','D'];
+shuffled.forEach((origIdx, pos) => {
+html += `<div class="quiz-option" data-correct="${pos === correctShuffled}" data-pos="${pos}" onclick="selectAnswer(this, ${pos === correctShuffled})">
+<span class="opt-letter">${letters[pos]}</span>
+<span>${q.opts[origIdx]}</span>
+</div>`;
+});
+
+html += `</div></div>
+<div style="text-align:center;margin-top:20px;">
+<button class="quiz-btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Siguiente pregunta →</button>
+</div>`;
+
+document.getElementById('quizContent').innerHTML = html;
+}
+
+function selectAnswer(el, isCorrect) {
+if(answered) return;
+answered = true;
+
+document.querySelectorAll('.quiz-option').forEach(opt => {
+opt.classList.add('disabled');
+if(opt.dataset.correct === 'true') {
+opt.classList.add('correct');
+}
+});
+
+if(isCorrect) {
+el.classList.add('correct');
+score++;
+} else {
+el.classList.add('incorrect');
+}
+
+document.getElementById('nextBtn').style.display = 'inline-flex';
+}
+
+function nextQuestion() {
+currentQuestion++;
+renderQuestion();
+}
+
+function showResults() {
+document.getElementById('quizContent').style.display = 'none';
+const resultDiv = document.getElementById('quizResult');
+resultDiv.style.display = 'block';
+document.getElementById('quizProgressFill').style.width = '100%';
+
+const pct = Math.round((score / quizQuestions.length) * 100);
+let msgClass = pct >= 70 ? 'good' : pct >= 50 ? 'ok' : 'bad';
+let msg = pct >= 70 ? '¡Excelente! Dominas los conceptos del equilibrio ácido-base.' :
+pct >= 50 ? 'Buen trabajo. Repasa los módulos donde hayas tenido dudas.' :
+'Necesitas repasar el material. Vuelve a estudiar los módulos y reintenta el test.';
+
+resultDiv.innerHTML = `<div class="quiz-result">
+<div class="score">${score}/${quizQuestions.length}</div>
+<div class="score-label">${pct}% de aciertos</div>
+<div class="message ${msgClass}">${msg}</div>
+<button class="quiz-btn" onclick="initQuiz()">🔄 Repetir test (nuevas preguntas)</button>
+</div>`;
+}
+
+// Initialize
+initQuiz();
+updateProgress();
+</script>
+</body>
+</html>
